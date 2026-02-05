@@ -16,14 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from .views import inicio, historia, administrativo, sushi, temaki, sobremesa
+from .views import cadastrar_cliente, busca_cep
 
 urlpatterns = [
-    path('',inicio),
-    path('historia/', historia, name='historia'),
-    path('administrativo', administrativo, name='administrativo'),
-    path('sushi', sushi, name='sushi'),
-    path('temaki', temaki, name='temaki'),
-    path('sobremesa', sobremesa, name='sobremesa'),
-
+    path('cadastrar_cliente/',cadastrar_cliente, name='cadastrar_cliente'),
+    path('busca_cep/', busca_cep, name='busca_cep')
 ]

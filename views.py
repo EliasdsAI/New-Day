@@ -1,31 +1,66 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.http import HttpResponse
+from django.shortcuts import render, redirect
 
-from categoria.models import Categoria
-from produto.models import Produto
+from .models import Cliente
+import requests
 
 
-# Create your views here.
+def busca_cep(request):
+    endereco = {}
 
-def inicio(request):
-    return render(request, 'home.html')
+    if request.method == 'POST':
 
-def historia(request):
-    return render(request, 'historia.html')
+        cep = request.POST.get('cep')
+        if cep:
+            url = f"https://viacep.com.br/ws/{cep}/json/"
+            response = requests.get(url)
 
-def administrativo(request):
-    return render(request,'menuadm.html')
+            if response.status_code == 200:
+                endereco = response.json()
+                if 'erro' in endereco:
+                    endereco = {'erro': 'CEP não encontrado.'}
+            else:
+                endereco = {'erro': 'Erro ao buscar o endereço.'}
 
-def sushi(request):
-    sushi =Categoria.objects.get(nome='sushi')
-    produtos = Produto.objects.filter(categoria=sushi)
-    return render(request, "sushi.html",{'produtos': produtos})
 
-def temaki(request):
-    temaki =Categoria.objects.get(nome='temaki')
-    produtos = Produto.objects.filter(categoria=temaki)
-    return render(request, "temaki.html",{'produtos': produtos})
+    nome = request.POST.get('nome', '')
+    telefone = request.POST.get('telefone', '')
+    email = request.POST.get('email', '')
+    numero = request.POST.get('numero', '')
+    compl = request.POST.get('compl', '')
 
-def sobremesa(request):
-    sobremesa =Categoria.objects.get(nome='sobremesa')
-    produtos = Produto.objects.filter(categoria=sobremesa)
-    return render(request, "sobremesa.html",{'produtos': produtos})
+    return render(request, 'cadastro_cliente.html', {
+        'endereco': endereco,
+        'nome': nome,
+        'telefone': telefone,
+        'email': email,
+        'numero': numero,
+        'compl': compl,
+    })
+
+
+def cadastrar_cliente(request):
+    if request.method == 'POST':
+            nome = request.POST.get('nome')
+            telefone = request.POST.get('telefone')
+            email = request.POST.get('email')
+            cep = request.POST.get('cep')
+            numero = request.POST.get('numero')
+            compl = request.POST.get('compl')
+            if nome and telefone and email and cep and numero and compl:
+
+                cliente = Cliente(
+                    nome=nome,
+                    telefone=telefone,
+                    email=email,
+                    cep=cep,
+                    numero=numero,
+                    compl=compl
+                )
+                cliente.save()
+                messages.success(request, 'cliente cadastrado com sucesso!')
+                return redirect('administrativo')
+
+
+    return busca_cep(request)
